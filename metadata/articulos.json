@@ -151,5 +151,24 @@
     ],
     "palabras": 1904,
     "card": true
+  },
+  {
+    "slug": "ficha-neurociencia-psiquiatria-clinica",
+    "titulo": "Neurociencia de la psiquiatría clínica (Higgins y George, 3.ª ed.)",
+    "menu": "Neurociencia clínica",
+    "resumen": "Ficha de referencia del tratado de Higgins y George sobre la fisiopatología del comportamiento y la enfermedad mental, con sus datos bibliográficos y su edición oficial en español.",
+    "categoria": "referencia",
+    "tipo": "Ficha",
+    "fecha": "2026-12-05",
+    "etiquetas": [
+      "neurociencia",
+      "psiquiatría",
+      "referencia",
+      "Higgins",
+      "George",
+      "Wolters Kluwer"
+    ],
+    "palabras": 448,
+    "card": true
   }
 ]
