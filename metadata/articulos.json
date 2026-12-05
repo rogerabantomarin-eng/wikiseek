@@ -170,5 +170,23 @@
     ],
     "palabras": 448,
     "card": true
+  },
+  {
+    "slug": "guia-neurociencia-clinica",
+    "titulo": "Guía de estudio de neurociencia clínica (para leer con Higgins y George)",
+    "menu": "Guía: neurociencia clínica",
+    "resumen": "Guía propia, escrita desde cero, para estudiar la neurociencia que sostiene la práctica psiquiátrica: mapa de conceptos, errores frecuentes y preguntas de autoevaluación.",
+    "categoria": "referencia",
+    "tipo": "Guía de estudio",
+    "fecha": "2026-12-05",
+    "etiquetas": [
+      "neurociencia",
+      "psiquiatría",
+      "guía de estudio",
+      "docencia",
+      "residentes"
+    ],
+    "palabras": 1777,
+    "card": true
   }
 ]
