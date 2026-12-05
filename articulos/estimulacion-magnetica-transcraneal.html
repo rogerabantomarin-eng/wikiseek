@@ -1,0 +1,153 @@
+<!doctype html>
+<!-- Plantilla de artículo. NO se edita a mano: la rellena scripts/generar.py
+     a partir de un archivo de fuentes/. Para publicar, escribe un .md allí. -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estimulación magnética transcraneal (EMT) · wikiseek</title>
+<meta name="description" content="Fundamentos biofísicos, mecanismos de neuroplasticidad, protocolos de estimulación, evidencia clínica y estándares internacionales de seguridad de la EMT.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e5a55'/%3E%3Cpath d='M14 20h16c4 0 6 2 6 6v22c0-4-2-6-6-6H14z' fill='%23faf7f0'/%3E%3Cpath d='M50 20H34c-4 0-6 2-6 6v22c0-4 2-6 6-6h16z' fill='%23e8d9b8'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-page="articulos">
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="34" height="34"><rect width="64" height="64" rx="14" fill="#0e5a55"/><path d="M14 20h16c4 0 6 2 6 6v22c0-4-2-6-6-6H14z" fill="#faf7f0"/><path d="M50 20H34c-4 0-6 2-6 6v22c0-4 2-6 6-6h16z" fill="#e8d9b8"/></svg>
+      </span>
+      <span><strong>wikiseek</strong><small>Biblioteca personal</small></span>
+    </a>
+    <nav class="nav" aria-label="Navegación principal">
+      <p class="nav-label">Biblioteca</p>
+      <ul>
+        <li><a href="../index.html">Inicio</a></li>
+        <li><a href="../libros/index.html">Libros</a></li>
+        <li><a href="../investigacion/index.html">Investigación</a></li>
+      </ul>
+      <p class="nav-label">Fármacos</p>
+      <ul>
+<li><a href="../articulos/lisdexanfetamina.html">Lisdexanfetamina</a></li>
+</ul>
+      <p class="nav-label">Nootrópicos</p>
+      <ul>
+<li><a href="../articulos/nootropicos.html">Nootrópicos</a></li>
+</ul>
+      <p class="nav-label">Temas</p>
+      <ul>
+<li><a href="../articulos/adicciones.html">Estimulantes y adicciones</a></li>
+<li><a href="../articulos/seguridad.html">Seguridad y regulación</a></li>
+<li><a href="../articulos/efectos-adversos-extrapiramidales.html">Extrapiramidales</a></li>
+<li><a href="../articulos/tratado-semiologia-psicopatologia.html">Semiología</a></li>
+<li><a class="active" href="../articulos/estimulacion-magnetica-transcraneal.html">EMT</a></li>
+</ul>
+      <p class="nav-label">Referencia</p>
+      <ul>
+<li><a href="../articulos/bitacora.html">Bitácora</a></li>
+<li><a href="../articulos/notas.html">Notas</a></li>
+<li><a href="../articulos/glosario.html">Glosario</a></li>
+<li><a href="../articulos/referencias.html">Referencias</a></li>
+</ul>
+    </nav>
+    <p class="side-foot">Actualizado el 5 de diciembre de 2026.<br>Contenido académico.</p>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="menu-btn" id="menuBtn" aria-label="Abrir menú" aria-expanded="false">☰</button>
+      <form class="search" role="search" action="../index.html" method="get">
+        <input id="qTop" name="q" type="search" placeholder="Buscar en la biblioteca…" autocomplete="off" aria-label="Buscar">
+      </form>
+      <a class="toplink" href="../index.html">Inicio</a>
+    </header>
+
+    <main id="contenido" class="content">
+      <article class="article">
+        <header class="art-head">
+          <p class="kicker">Temas · Artículo</p>
+          <h1>Estimulación magnética transcraneal (EMT)</h1>
+          <p class="lede">Fundamentos biofísicos, mecanismos de neuroplasticidad, protocolos de estimulación, evidencia clínica y estándares internacionales de seguridad de la EMT.</p>
+          <p class="art-meta">Actualizado el 5 de diciembre de 2026 · 1.904 palabras · 8 min de lectura</p>
+        </header>
+
+        <div class="art-grid">
+    <aside class="toc"><p class="toc-title">En esta página</p><ol>
+<li class="lvl-2"><a href="#1-definicion-origen-historico-y-principios-biofisicos">1. Definición, Origen Histórico y Principios Biofísicos</a></li>
+<li class="lvl-3"><a href="#la-ley-de-induccion-electromagnetica-de-faraday">La Ley de Inducción Electromagnética de Faraday</a></li>
+<li class="lvl-2"><a href="#2-mecanismos-neurofisiologicos-y-plasticidad-sinaptica">2. Mecanismos Neurofisiológicos y Plasticidad Sináptica</a></li>
+<li class="lvl-3"><a href="#modulacion-de-la-excitabilidad-cortical-y-efectos-a-largo-plazo">Modulación de la Excitabilidad Cortical y Efectos a Largo Plazo</a></li>
+<li class="lvl-2"><a href="#3-modalidades-tipos-de-bobinas-y-protocolos-terapeuticos">3. Modalidades, Tipos de Bobinas y Protocolos Terapéuticos</a></li>
+<li class="lvl-3"><a href="#diseno-de-bobinas-y-neuronavegacion">Diseño de Bobinas y Neuronavegación</a></li>
+<li class="lvl-2"><a href="#4-aplicaciones-clinicas-y-niveles-de-evidencia-cientifica">4. Aplicaciones Clínicas y Niveles de Evidencia Científica</a></li>
+<li class="lvl-3"><a href="#desarrollo-de-una-sesion-terapeutica-estandar">Desarrollo de una Sesión Terapéutica Estándar</a></li>
+<li class="lvl-2"><a href="#5-perfil-de-seguridad-contraindicaciones-y-perspectivas-futuras">5. Perfil de Seguridad, Contraindicaciones y Perspectivas Futuras</a></li>
+<li class="lvl-3"><a href="#efectos-adversos-y-criterios-de-exclusion">Efectos Adversos y Criterios de Exclusión</a></li>
+<li class="lvl-3"><a href="#horizontes-de-la-neuromodulacion-de-precision">Horizontes de la Neuromodulación de Precisión</a></li>
+<li class="lvl-2"><a href="#referencias-bibliograficas">Referencias Bibliográficas</a></li>
+</ol></aside>
+          <div class="prose" id="prose">
+<h2 id="1-definicion-origen-historico-y-principios-biofisicos">1. Definición, Origen Histórico y Principios Biofísicos</h2>
+<p>La Estimulación Magnética Transcraneal (EMT o TMS, por sus siglas en inglés) es una técnica de neuromodulación cerebral no invasiva que permite activar o inhibir circuitos corticales específicos sin necesidad de cirugía, anestesia ni contacto eléctrico directo con el tejido nervioso. A diferencia de la terapia electroconvulsiva (TEC), la EMT no induce crisis convulsivas terapéuticas y permite que el paciente permanezca despierto, alerta y ambulatorio durante todo el procedimiento.</p>
+<p>Su introducción moderna tuvo lugar en 1985 en la Universidad de Sheffield, cuando Anthony Barker y su equipo desarrollaron el primer estimulador magnético compacto capaz de despolarizar la corteza motora humana de forma indolora a través del cráneo intacto (Barker et al., 1985). Desde entonces, la técnica evolucionó desde una herramienta diagnóstica para medir tiempos de conducción motora central hacia una intervención terapéutica consolidada en psiquiatría y neurología.</p>
+<h3 id="la-ley-de-induccion-electromagnetica-de-faraday">La Ley de Inducción Electromagnética de Faraday</h3>
+<p>El funcionamiento de la EMT se sustenta en el principio de inducción electromagnética formulado por Michael Faraday. El equipo almacena energía eléctrica en un banco de condensadores de alto voltaje y la descarga en microsegundos a través de una bobina de cobre aislada colocada tangencialmente sobre el cuero cabelludo.</p>
+<p>Circuito eléctrico primario: Un pulso de corriente eléctrica de alta intensidad (entre 5 y 10 kA) circula brevemente por los devanados de la bobina estimuladora. Generación del campo magnético: Esta corriente variable produce un campo magnético pulsado ortogonal de rápida variación temporal, con una densidad de flujo máxima de 1 a 2 Teslas (comparable a la intensidad estática de un equipo de resonancia magnética clínica). Penetración craneal sin atenuación: Debido a que la piel, el hueso craneal y las meninges presentan una permeabilidad magnética similar a la del aire, el campo magnético atraviesa estas estructuras de alta resistencia eléctrica sin sufrir dispersión ni causar dolor cutáneo significativo. Corriente eléctrica secundaria: Al alcanzar el tejido cerebral conductor, el campo magnético variable induce un campo eléctrico secundario (E = −dB / dt) paralelo a la superficie cortical, capaz de despolarizar membranas axonales y desencadenar potenciales de acción. Alcance espacial y focalidad: Con bobinas estándar en forma de ocho, el campo magnético efectivo alcanza una profundidad aproximada de 1,5 a 2,5 cm bajo la superficie craneal, focalizando la estimulación en un área cortical de unos 2 a 3 cm2. Las estructuras subcorticales profundas se modulan de manera indirecta a través de redes sinápticas conectadas.</p>
+<h2 id="2-mecanismos-neurofisiologicos-y-plasticidad-sinaptica">2. Mecanismos Neurofisiológicos y Plasticidad Sináptica</h2>
+<p>A nivel celular, los pulsos magnéticos actúan preferentemente sobre las interneuronas corticales orientadas horizontalmente y sobre las flexiones o conos axónicos de las neuronas piramidales de las capas II, III y V, donde el umbral de excitación eléctrica es menor. La despolarización inicial genera una descarga neuronal síncrona seguida de ondas indirectas (ondas I) mediadas por transmisión transináptica.</p>
+<h3 id="modulacion-de-la-excitabilidad-cortical-y-efectos-a-largo-plazo">Modulación de la Excitabilidad Cortical y Efectos a Largo Plazo</h3>
+<p>Cuando los pulsos se administran en trenes repetitivos (EMTr), los efectos neurobiológicos trascienden la duración de la sesión y promueven cambios duraderos en la eficacia sináptica análogos a los fenómenos celulares de potenciación a largo plazo (LTP) y depresión a largo plazo (LTD) (Lefaucheur et al., 2020):</p>
+<p>Regulación de neurotransmisores: La EMTr modula la liberación y recaptación de dopamina en el cuerpo estriado, serotonina, glutamato y ácido gamma-aminobutírico (GABA), restableciendo el equilibrio excitatorio-inhibitorio en circuitos fronto-límbicos y cortico-estriado-tálamo-corticales. Receptores NMDA y calcio intracelular: La entrada sostenida de iones Ca2+ mediada por receptores glutamatérgicos NMDA activa cascadas de señalización intracelular que reorganizan la densidad de receptores postsinápticos AMPA. Neuroplasticidad estructural y génica: Se ha documentado el incremento en la liberación del factor neurotrófico derivado del cerebro (BDNF) y la expresión de genes de respuesta inmediata como c-fos y c-jun, favoreciendo la sinaptogénesis y la conectividad funcional entre redes cerebrales distantes.</p>
+<h2 id="3-modalidades-tipos-de-bobinas-y-protocolos-terapeuticos">3. Modalidades, Tipos de Bobinas y Protocolos Terapéuticos</h2>
+<p>La respuesta fisiológica obtenida mediante EMT depende de la geometría de la bobina utilizada, la intensidad calibrada respecto al Umbral Motor en Reposo (UMR) de cada paciente, la frecuencia de repetición y la precisión anatómica del posicionamiento.</p>
+<div class="tabla-wrap"><table class="data">
+<thead><tr><th>Modalidad / Protocolo</th><th>Parámetros Técnicos</th><th>Efecto Neurofisiológico</th><th>Duración Típica por Sesión</th></tr></thead><tbody>
+<tr><td>EMTr de Baja Frecuencia</td><td>≤ 1 Hz (trenes continuos, 80–120% del UMR)</td><td>Efecto inhibitorio cortical (análogo a LTD); reduce la hiperexcitabilidad focal.</td><td>15 a 25 minutos</td></tr>
+<tr><td>EMTr de Alta Frecuencia</td><td>5 a 20 Hz (trenes de 2–4 s con pausas de 10–26 s)</td><td>Efecto excitatorio o facilitador (análogo a LTP); incrementa el metabolismo cortical.</td><td>19 a 37 minutos</td></tr>
+<tr><td>iTBS (Ráfagas Theta Intermitentes)</td><td>Tripletes a 50 Hz repetidos a 5 Hz (2 s ON / 8 s OFF; 600 pulsos)</td><td>Potenciación excitatoria rápida inspirada en el ritmo theta del hipocampo.</td><td>3 minutos y 9 segundos</td></tr>
+<tr><td>cTBS (Ráfagas Theta Continuas)</td><td>Tripletes a 50 Hz repetidos a 5 Hz sin interrupción (40 s)</td><td>Supresión rápida y sostenida de la excitabilidad cortical local.</td><td>40 segundos</td></tr>
+<tr><td>EMT Profunda (Deep TMS)</td><td>Bobinas tipo H (H1, H7) con campos magnéticos de mayor alcance radial</td><td>Alcanza estructuras subcorticales y cortezas mediales (3–4 cm de profundidad).</td><td>20 minutos</td></tr>
+<tr><td>Protocolos Acelerados (ej. SAINT)</td><td>Múltiples sesiones diarias de iTBS guiadas por resonancia funcional</td><td>Inducción rápida de neuroplasticidad intensiva en 5 días consecutivos.</td><td>10 sesiones/día de 10 min</td></tr>
+</tbody></table></div>
+<h3 id="diseno-de-bobinas-y-neuronavegacion">Diseño de Bobinas y Neuronavegación</h3>
+<p>La selección del transductor determina la geometría del campo inducido. Las bobinas circulares generan una estimulación difusa en anillo útil para estudios diagnósticos de conducción nerviosa. Las bobinas en forma de ocho (doble cono plano) concentran el campo magnético en el punto de intersección central, ofreciendo alta focalidad superficial. Por su parte, las bobinas H emplean devanados tridimensionales complejos para penetrar hacia regiones profundas como la corteza cingulada anterior o la ínsula sin requerir intensidades superficiales intolerables.</p>
+<p>Para localizar la diana terapéutica (como la corteza prefrontal dorsolateral izquierda, CPFDL-I), los métodos clásicos basados en referencias externas (regla de los 5 cm o sistema EEG 10-20) están siendo reemplazados por la neuronavegación estereotáctica guiada por resonancia magnética, que rastrea en tiempo real la posición de la bobina y de la cabeza del paciente con precisión milimétrica.</p>
+<h2 id="4-aplicaciones-clinicas-y-niveles-de-evidencia-cientifica">4. Aplicaciones Clínicas y Niveles de Evidencia Científica</h2>
+<p>Diversas agencias reguladoras internacionales —como la FDA de Estados Unidos y las autoridades sanitarias de la Unión Europea— y consensos científicos internacionales (Lefaucheur et al., 2020) han establecido grados de recomendación clínica basados en ensayos controlados aleatorizados y metaanálisis.</p>
+<div class="tabla-wrap"><table class="data">
+<thead><tr><th>Patología / Indicación</th><th>Diana Anatómica y Protocolo</th><th>Estatus Regulatorio / Evidencia</th><th>Resultados Clínicos Documentados</th></tr></thead><tbody>
+<tr><td>Trastorno Depresivo Mayor (TDM) resistente</td><td>CPFDL izquierda (10 Hz o iTBS) y/o CPFDL derecha (1 Hz)</td><td>Aprobación FDA (2008 estándar; 2018 iTBS; 2024 adolescentes ≥15 años). Nivel A.</td><td>Tasas de respuesta clínica del 50–60% y remisión completa del 30–35% en pacientes refractarios a (Cole et al., 2022). fármacos</td></tr>
+<tr><td>Trastorno Obsesivo- Compulsivo (TOC)</td><td>Corteza prefrontal medial y cingulada anterior (Bobina H7, 20 Hz)</td><td>Aprobación FDA (2018) y marcado CE europeo.</td><td>Reducción significativa en la escala Y-BOCS tras provocación controlada de síntomas antes de la sesión.</td></tr>
+<tr><td>Deshabituación Tabáquica</td><td>Corteza prefrontal lateral e ínsula bilateral (Bobina H4, 10 Hz)</td><td>Aprobación FDA (2020) para cese del tabaquismo en adultos.</td><td>Disminución marcada del deseo de consumo (craving) y mayores tasas de abstinencia continua a 4–18 semanas.</td></tr>
+<tr><td>Migraña con Aura</td><td>Corteza occipital (EMT de pulso único, sTMS)</td><td>Aprobación FDA (2013) para tratamiento agudo y preventivo.</td><td>Interrupción de la depresión cortical propagada y alivio del dolor sin efectos sistémicos.</td></tr>
+<tr><td>Dolor Neuropático Crónico</td><td>Corteza motora primaria (M1) contralateral al dolor (10–20 Hz)</td><td>Evidencia Nivel A (eficacia definitiva en dolor neuropático central/periférico).</td><td>Activación de vías descendentes inhibitorias del dolor y modulación talámica (Lefaucheur et al., 2020).</td></tr>
+<tr><td>Rehabilitación Motora Post-ACV</td><td>M1 contralesional (1 Hz) o M1 lesional (alta frecuencia / iTBS)</td><td>Evidencia Nivel A en fase subaguda para recuperación motora de mano.</td><td>Restaura el equilibrio interhemisférico y potencia la neuroplasticidad combinada con fisioterapia.</td></tr>
+<tr><td>Otras áreas en estudio</td><td>Corteza temporoparietal (alucinaciones), área motora suplementaria (Parkinson)</td><td>Evidencia Nivel B/C (probable eficacia o investigación avanzada).</td><td>Mejoría sintomática en esquizofrenia (síntomas negativos y auditivos), TEPT, fibromialgia y adicciones.</td></tr>
+</tbody></table></div>
+<h3 id="desarrollo-de-una-sesion-terapeutica-estandar">Desarrollo de una Sesión Terapéutica Estándar</h3>
+<ol><li>Calibración inicial (Mapeo): En la primera sesión, el clínico determina el punto óptimo sobre la corteza motora primaria que provoca una contracción mínima en el músculo abductor corto del pulgar contralateral y establece el Umbral Motor en Reposo (UMR).</li></ol>
+<ol><li>Posicionamiento y protección: El paciente se sienta en un sillón ergonómico con tapones auditivos (para amortiguar el chasquido acústico de la bobina, que alcanza 100–120 dB) y se posiciona la bobina sobre la diana terapéutica calculada.</li></ol>
+<ol><li>Administración y retorno inmediato: Durante la estimulación se percibe un golpeteo rítmico en el cuero cabelludo. Al finalizar, el paciente no requiere período de recuperación y puede conducir o retomar sus actividades laborales de inmediato.</li></ol>
+<h2 id="5-perfil-de-seguridad-contraindicaciones-y-perspectivas-futuras">5. Perfil de Seguridad, Contraindicaciones y Perspectivas Futuras</h2>
+<p>Las guías internacionales de seguridad consensuadas por la Federación Internacional de Neurofisiología Clínica (Rossi et al., 2021) confirman que la EMT presenta un perfil de tolerabilidad superior al de los psicofármacos sistémicos, al carecer de efectos metabólicos, sexuales, gastrointestinales o deterioro cognitivo.</p>
+<h3 id="efectos-adversos-y-criterios-de-exclusion">Efectos Adversos y Criterios de Exclusión</h3>
+<p>Efectos secundarios frecuentes (leves y transitorios): Molestia o sensibilidad local en el cuero cabelludo durante los pulsos (20–30%), cefalea tensional leve post-sesión que cede con analgésicos comunes y fatiga transitoria. Estos síntomas disminuyen progresivamente tras la primera semana. Riesgos poco frecuentes: La inducción de una crisis convulsiva es el evento adverso más serio, aunque extremadamente raro (incidencia estimada inferior a 0,1 por cada 1.000 sesiones cuando se respetan los límites de frecuencia e intensidad). Otros riesgos raros incluyen viraje maníaco en pacientes con trastorno bipolar no estabilizado y pérdida auditiva transitoria si no se emplea protección acústica adecuada. Contraindicaciones absolutas: Presencia de objetos ferromagnéticos o dispositivos electrónicos implantados a menos de 30 cm de la bobina, tales como implantes cocleares, clips de aneurisma ferromagnéticos, estimuladores cerebrales profundos, bombas de infusión implantadas o fragmentos metálicos intracraneales (las amalgamas dentales y los implantes de titanio no magnéticos suelen ser compatibles previa evaluación). Contraindicaciones relativas (requieren valoración riesgo-beneficio): Antecedentes personales o familiares de epilepsia, lesiones estructurales cerebrales extensas, consumo de fármacos que reducen el umbral convulsivo (como bupropión a dosis altas o clozapina), marcapasos cardíacos y embarazo.</p>
+<h3 id="horizontes-de-la-neuromodulacion-de-precision">Horizontes de la Neuromodulación de Precisión</h3>
+<p>La investigación actual avanza hacia sistemas de EMT de bucle cerrado (closed-loop TMS) acoplados a electroencefalografía de alta densidad (EEG-EMT), capaces de disparar cada pulso magnético en sincronía exacta con la fase de las oscilaciones cerebrales endógenas del paciente. Asimismo, la combinación de conectividad funcional por resonancia magnética (fcMRI) con protocolos acelerados permite personalizar las coordenadas de estimulación en cuestión de días, consolidando a la EMT como un pilar central de la medicina neuropsiquiátrica personalizada.</p>
+<h2 id="referencias-bibliograficas">Referencias Bibliográficas</h2>
+<ol><li>Barker, A. T., Jalinous, R., &amp; Freeston, I. L. (1985). Non-invasive magnetic stimulation of human motor cortex. The Lancet, 325(8437), 1106–1107.</li><li>Cole, E. J., Phillips, A. L., Bentzley, B. S., et al. (2022). Stanford Neuromodulation Therapy (SNT): A double-blind randomized controlled trial. American Journal of Psychiatry, 179(2), 132–141.</li><li>Lefaucheur, J. P., Aleman, A., Baeken, C., et al. (2020). Evidence-based guidelines on the therapeutic use of repetitive transcranial magnetic stimulation (rTMS): An update (2014–2018). Clinical Neurophysiology, 131(2), 474–528.</li><li>Rossi, S., Antal, A., Bestmann, S., et al. (2021). Safety and recommendations for TMS use in healthy subjects and patient populations, with updates on training, ethical and regulatory issues. Clinical Neurophysiology, 132(1), 269–306.</li></ol>
+          </div>
+        </div>
+      </article>
+    </main>
+
+    <footer class="foot">
+      <p><strong>wikiseek</strong> · Biblioteca académica de Roger Abanto Marín.</p>
+      <p>Documento informativo. No sustituye la consulta médica ni la evaluación individual.</p>
+    </footer>
+  </div>
+</div>
+<script src="../assets/search.js"></script>
+</body>
+</html>

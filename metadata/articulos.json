@@ -134,27 +134,22 @@
     "card": true
   },
   {
-    "slug": "mi-tema",
-    "titulo": "Mi tema",
-    "menu": "Mi tema",
-    "resumen": "",
+    "slug": "estimulacion-magnetica-transcraneal",
+    "titulo": "Estimulación magnética transcraneal (EMT)",
+    "menu": "EMT",
+    "resumen": "Fundamentos biofísicos, mecanismos de neuroplasticidad, protocolos de estimulación, evidencia clínica y estándares internacionales de seguridad de la EMT.",
     "categoria": "temas",
     "tipo": "Artículo",
-    "fecha": "2026-12-04",
-    "etiquetas": [],
-    "palabras": 1899,
-    "card": true
-  },
-  {
-    "slug": "mi-documento",
-    "titulo": "Mi documento",
-    "menu": "Mi documento",
-    "resumen": "",
-    "categoria": "temas",
-    "tipo": "Artículo",
-    "fecha": "2026-12-04",
-    "etiquetas": [],
-    "palabras": 1899,
+    "fecha": "2026-12-05",
+    "etiquetas": [
+      "EMT",
+      "TMS",
+      "neuromodulación",
+      "depresión",
+      "iTBS",
+      "neuroplasticidad"
+    ],
+    "palabras": 1904,
     "card": true
   }
 ]
