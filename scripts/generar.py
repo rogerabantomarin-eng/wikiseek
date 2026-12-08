@@ -509,31 +509,183 @@ def texto_de_fuente(slug: str) -> str:
     return re.sub(r"\s+", " ", texto).strip()
 
 
+DOCUMENTOS = os.path.join(BASE, "documentos")
+INVESTIGACION = os.path.join(BASE, "investigacion")
+
+
+# --------------------------------------------------------------------------- #
+# buscador: texto de documentos
+# --------------------------------------------------------------------------- #
+def texto_archivo(ruta: str) -> str:
+    """Texto plano de un PDF, DOCX, EPUB, PPTX o TXT (vacío si no se puede)."""
+    ext = os.path.splitext(ruta)[1].lower()
+    try:
+        if ext == ".txt":
+            return re.sub(r"\s+", " ", leer(ruta))[:40000]
+        if ext == ".pdf":
+            try:
+                import pymupdf
+            except Exception:
+                return ""
+            with pymupdf.open(ruta) as d:
+                return re.sub(r"\s+", " ", " ".join(p.get_text() for p in d))[:40000]
+        if ext in (".docx", ".pptx", ".epub"):
+            import zipfile
+            with zipfile.ZipFile(ruta) as z:
+                nombres = [n for n in z.namelist()
+                           if (ext == ".docx" and n == "word/document.xml")
+                           or (ext == ".pptx" and n.startswith("ppt/slides/slide"))
+                           or (ext == ".epub" and n.endswith((".xhtml", ".html")))]
+                html = " ".join(z.read(n).decode("utf-8", "ignore") for n in nombres)
+            texto = re.sub(r"<[^>]+>", " ", html)
+            return re.sub(r"\s+", " ", ihtml.unescape(texto))[:40000]
+    except Exception:
+        return ""
+    return ""
+
+
+def _norm(t: str) -> str:
+    import unicodedata
+    return re.sub(r"[^a-z0-9.]", "", unicodedata.normalize("NFD", t.lower())
+                  .encode("ascii", "ignore").decode())
+
+
+def tarjetas_documentos() -> dict:
+    """Mapa archivo normalizado -> (título, descripción, tipo) desde documentos/index.html."""
+    ruta = os.path.join(DOCUMENTOS, "index.html")
+    if not os.path.exists(ruta):
+        return {}
+    pagina = leer(ruta)
+    fichas = {}
+    for m in re.finditer(r'<article class="doc-card">(.*?)</article>', pagina, re.S):
+        b = m.group(1)
+        h2 = re.search(r"<h2>(.*?)</h2>", b, re.S)
+        kind = re.search(r'class="doc-kind">(.*?)<', b)
+        desc = re.search(r'class="doc-desc">(.*?)</p>', b, re.S)
+        sub = re.search(r'class="doc-sub">(.*?)</p>', b, re.S)
+        archivos = re.findall(r'href="([^"]+\.(?:pdf|docx|epub|pptx|txt))"', b)
+        if not h2 or not archivos:
+            continue
+        from urllib.parse import unquote
+        titulo = re.sub(r"<[^>]+>", "", h2.group(1)).strip()
+        detalle = (desc or sub)
+        detalle = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", detalle.group(1))).strip() if detalle else ""
+        for a in archivos:
+            fichas[_norm(unquote(a))] = (titulo, detalle, (kind.group(1).strip() if kind else ""))
+    return fichas
+
+
+def entradas_libros() -> list[dict]:
+    salida = []
+    for nombre in sorted(os.listdir(os.path.join(BASE, "libros"))):
+        if not nombre.endswith(".html") or nombre == "index.html" or nombre.startswith("_"):
+            continue
+        pagina = leer(os.path.join(BASE, "libros", nombre))
+        h1 = re.search(r"<h1>(.*?)</h1>", pagina, re.S)
+        sub = re.search(r'class="book-sub">(.*?)</p>', pagina, re.S)
+        kicker = re.search(r'class="book-kicker">(.*?)</p>', pagina, re.S)
+        cuerpo = " ".join(re.findall(r'class="book-prose">(.*?)</(?:div|p)>', pagina, re.S))
+        indice = " ".join(re.findall(r'<li[^>]*>(.*?)</li>', pagina, re.S))
+        texto = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", cuerpo + " " + indice)).strip()
+        salida.append({
+            "slug": "libro-" + nombre[:-5],
+            "title": (re.sub(r"<[^>]+>", "", h1.group(1)).strip() if h1 else nombre[:-5]) +
+                     (": " + re.sub(r"<[^>]+>", "", sub.group(1)).strip() if sub else ""),
+            "desc": re.sub(r"<[^>]+>", "", sub.group(1)).strip() if sub else "",
+            "cat": "libros", "catlabel": "Libro",
+            "tags": [re.sub(r"<[^>]+>", "", kicker.group(1)).strip()] if kicker else [],
+            "url": "libros/" + nombre, "kind": "Libro",
+            "words": len(texto.split()), "text": texto,
+        })
+    return salida
+
+
+def entradas_documentos() -> list[dict]:
+    if not os.path.isdir(DOCUMENTOS):
+        return []
+    fichas = tarjetas_documentos()
+    salida = []
+    for nombre in sorted(os.listdir(DOCUMENTOS)):
+        if not nombre.lower().endswith((".pdf", ".docx", ".epub", ".pptx", ".txt")):
+            continue
+        ruta = os.path.join(DOCUMENTOS, nombre)
+        titulo, desc, kind = fichas.get(_norm(nombre), ("", "", ""))
+        if not titulo:
+            titulo = os.path.splitext(nombre)[0].replace("_", " ").replace("-", " ").strip().capitalize()
+        texto = texto_archivo(ruta)
+        salida.append({
+            "slug": "doc-" + re.sub(r"[^a-z0-9]+", "-", _norm(nombre))[:60],
+            "title": titulo, "desc": desc or titulo,
+            "cat": "documentos", "catlabel": "Documento",
+            "tags": [kind, os.path.splitext(nombre)[1].lstrip(".").upper()],
+            "url": "documentos/" + nombre, "kind": kind or "Documento",
+            "words": len(texto.split()), "text": texto,
+            "_ext": os.path.splitext(nombre)[1].lower(),
+        })
+    # una sola ficha por obra: se prefiere pdf > docx > epub > pptx > txt
+    prioridad = {".pdf": 0, ".docx": 1, ".epub": 2, ".pptx": 3, ".txt": 4}
+    mejores = {}
+    for e in salida:
+        clave = e["title"].strip().lower()
+        if clave not in mejores or prioridad.get(e["_ext"], 9) < prioridad.get(mejores[clave]["_ext"], 9):
+            mejores[clave] = e
+    for e in salida:
+        e.pop("_ext", None)
+    return [e for e in salida if mejores[e["title"].strip().lower()] is e]
+
+
+def entradas_investigacion() -> list[dict]:
+    base = os.path.join(INVESTIGACION, "protocolos")
+    if not os.path.isdir(base):
+        return []
+    pagina = ""
+    ruta_indice = os.path.join(INVESTIGACION, "index.html")
+    if os.path.exists(ruta_indice):
+        pagina = leer(ruta_indice)
+    titulos = re.findall(r"<h[23][^>]*>\s*(Protocolo[^<]*?)\s*</h[23]>", pagina)
+    salida = []
+    for i, nombre in enumerate(sorted(os.listdir(base))):
+        if not nombre.lower().endswith(".pdf"):
+            continue
+        texto = texto_archivo(os.path.join(base, nombre))
+        titulo = titulos[i] if i < len(titulos) else os.path.splitext(nombre)[0].replace("-", " ").capitalize()
+        salida.append({
+            "slug": "inv-" + re.sub(r"[^a-z0-9]+", "-", nombre.lower())[:60],
+            "title": re.sub(r"<[^>]+>", "", titulo).strip(),
+            "desc": "Protocolo de investigación abierto, publicado antes de recoger datos.",
+            "cat": "investigacion", "catlabel": "Investigación",
+            "tags": ["protocolo", "EMT", "marcadores digitales"],
+            "url": "investigacion/protocolos/" + nombre, "kind": "Protocolo",
+            "words": len(texto.split()), "text": texto,
+        })
+    return salida
+
+
 def actualizar_buscador(entradas: list[dict]) -> None:
-    src = leer(SEARCH_DATA)
-    m = re.search(r"window\.WIKI_DATA\s*=\s*(\[.*\]);?\s*$", src, re.S)
-    datos = json.loads(m.group(1)) if m else []
-    por_slug = {d.get("slug"): d for d in datos}
+    """Reconstruye TODO el índice: artículos, libros, documentos e investigación."""
+    datos = []
     for e in entradas:
-        # los artículos que ya estaban en el buscador se conservan tal cual
-        if not e.get("card", True) or e["slug"] in por_slug:
+        if not e.get("card", True):
             continue
         texto = texto_de_fuente(e["slug"])
         if not texto:
             ruta = os.path.join(ARTICULOS, e["slug"] + ".html")
             texto = texto_del_prose(leer(ruta)) if os.path.exists(ruta) else ""
-        por_slug[e["slug"]] = {
+        datos.append({
             "slug": e["slug"], "title": e["titulo"], "desc": e["resumen"],
             "cat": e["categoria"], "catlabel": CATEGORIAS[e["categoria"]],
             "tags": e.get("etiquetas", []), "url": f'articulos/{e["slug"]}.html',
             "kind": e["tipo"], "words": e["palabras"], "text": texto,
-        }
-    orden = [e["slug"] for e in entradas] + [s for s in por_slug
-                                             if s not in {e["slug"] for e in entradas}]
-    salida = [por_slug[s] for s in orden if s in por_slug]
+        })
+    datos += entradas_libros()
+    datos += entradas_documentos()
+    datos += entradas_investigacion()
+
+    src = leer(SEARCH_DATA) if os.path.exists(SEARCH_DATA) else ""
     fin = "\r\n" if src.endswith("\r\n") else "\n"
     escribir(SEARCH_DATA, "window.WIKI_DATA = " +
-             json.dumps(salida, ensure_ascii=False, separators=(",", ":")) + ";" + fin)
+             json.dumps(datos, ensure_ascii=False, separators=(",", ":")) + ";" + fin)
+    print(f"buscador: {len(datos)} fichas indexadas")
 
 
 def actualizar_sitemap(entradas: list[dict]) -> None:

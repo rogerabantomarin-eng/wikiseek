@@ -47,14 +47,20 @@
     return (start > 0 ? "…" : "") + highlight(text.slice(start, end).trim(), q) + "…";
   }
 
-  function score(a, q) {
-    var t = norm(a.title), d = norm(a.desc), tags = norm((a.tags || []).join(" ")), x = norm(a.text);
+  function haystack(a) {
+    return norm(a.title + " " + (a.desc || "") + " " + (a.tags || []).join(" ") + " " +
+                (a.catlabel || "") + " " + (a.kind || "") + " " + (a.text || ""));
+  }
+
+  function score(a, terms) {
+    var t = norm(a.title), d = norm(a.desc), tags = norm((a.tags || []).join(" "));
     var s = 0;
-    if (t.indexOf(q) >= 0) s += 50;
-    if (tags.indexOf(q) >= 0) s += 16;
-    if (d.indexOf(q) >= 0) s += 10;
-    var idx = x.indexOf(q);
-    if (idx >= 0) s += 6;
+    terms.forEach(function (q) {
+      if (t.indexOf(q) >= 0) s += 60;
+      if (tags.indexOf(q) >= 0) s += 20;
+      if (d.indexOf(q) >= 0) s += 12;
+      if (norm(a.catlabel || "").indexOf(q) >= 0) s += 8;
+    });
     return s;
   }
 
@@ -84,10 +90,15 @@
       }
       var q = norm(query.trim());
       if (q) {
-        list = list.filter(function (a) {
-          return q.split(/\s+/).every(function (t) { return norm(a.title + " " + a.desc + " " + (a.tags || []).join(" ") + " " + a.text).indexOf(t) >= 0; });
+        var terms = q.split(/\s+/).filter(Boolean);
+        var rank = [];
+        list.forEach(function (a) {
+          var hay = haystack(a), hits = 0;
+          terms.forEach(function (t) { if (hay.indexOf(t) >= 0) hits++; });
+          if (hits > 0) rank.push({ a: a, hits: hits, s: score(a, terms) });
         });
-        list.sort(function (x, y) { return score(y, q) - score(x, q); });
+        rank.sort(function (x, y) { return (y.hits - x.hits) || (y.s - x.s); });
+        list = rank.map(function (r) { return r.a; });
       }
       if (!list.length) {
         results.innerHTML = "";
