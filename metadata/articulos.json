@@ -188,5 +188,19 @@
     ],
     "palabras": 1777,
     "card": true
+  },
+  {
+    "slug": "prueba-formulario",
+    "titulo": "Prueba del formulario",
+    "menu": "Prueba",
+    "resumen": "Artículo de prueba para comprobar el flujo de publicación.",
+    "categoria": "referencia",
+    "tipo": "Artículo",
+    "fecha": "2026-12-09",
+    "etiquetas": [
+      "prueba"
+    ],
+    "palabras": 37,
+    "card": true
   }
 ]
