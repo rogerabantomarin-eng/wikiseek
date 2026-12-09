@@ -36,6 +36,14 @@ button:disabled{opacity:.55;cursor:default}
 .drop.over{border-color:var(--gold);background:#fbf7ec}
 a{color:var(--teal2)}
 .hidden{display:none}
+.lista{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.fila{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--line);font-size:.9rem}
+.fila:last-child{border-bottom:0}
+.fila .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fila .meta{color:var(--soft);font-size:.78rem;white-space:nowrap}
+.fila button{background:#a42222;padding:6px 12px;font-size:.8rem;border-radius:8px}
+.fila button:hover{background:#7d1818}
+.paso{font-size:.82rem;margin:3px 0}
 </style>
 </head>
 <body>
@@ -63,6 +71,7 @@ a{color:var(--teal2)}
     <div class="tabs">
       <button id="tabArt" class="on">Artículo</button>
       <button id="tabDoc">Documento (PDF, EPUB…)</button>
+      <button id="tabAdmin">Administrar</button>
     </div>
 
     <!-- ARTÍCULO -->
@@ -143,6 +152,16 @@ Texto del apartado."></textarea>
       <div class="row" style="margin-top:14px">
         <div><button id="btnDoc">Subir documento</button></div>
       </div>
+    </div>
+
+    <!-- ADMINISTRAR -->
+    <div id="paneAdmin" class="hidden">
+      <p class="hint">Lista de artículos y documentos. Al borrar, se elimina también su tarjeta, su entrada en el buscador y su página.</p>
+      <div class="row" style="margin-top:10px"><div><button class="ghost" id="btnRecargar">Recargar lista</button></div></div>
+      <h2 style="margin-top:22px">Artículos</h2>
+      <div id="listaArt" class="lista"></div>
+      <h2 style="margin-top:22px">Documentos</h2>
+      <div id="listaDoc" class="lista"></div>
     </div>
 
     <div class="log" id="log"></div>
@@ -240,19 +259,70 @@ Texto del apartado."></textarea>
   function comprobar() {
     return gh("/git/ref/heads/" + BRANCH).then(function () { return true; });
   }
+  function paso(texto, ok) {
+    var p = document.createElement("div");
+    p.className = "paso " + (ok === undefined ? "" : (ok ? "ok" : "err"));
+    p.textContent = (ok === undefined ? "· " : (ok ? "✓ " : "✗ ")) + texto;
+    logEl.appendChild(p);
+  }
+
+  function diagnostico() {
+    limpiarLog();
+    logEl.classList.add("show");
+    paso("1. Token: consultando tu usuario…");
+    return fetch(API + "/user", { headers: { Authorization: "Bearer " + token, Accept: "application/vnd.github+json" } })
+      .then(function (r) {
+        if (!r.ok) throw new Error("token rechazado (HTTP " + r.status + ")");
+        return r.json();
+      })
+      .then(function (u) {
+        paso("usuario: " + u.login, true);
+        paso("2. Acceso al repositorio…");
+        return gh("");
+      })
+      .then(function (repo) {
+        var puede = repo.permissions && repo.permissions.push;
+        paso("repositorio: " + repo.full_name + " · escritura: " + (puede ? "sí" : "NO"), !!puede);
+        if (!puede) throw new Error("el token no tiene permiso de escritura (Contents: Read and write)");
+        paso("3. Rama " + BRANCH + "…");
+        return gh("/git/ref/heads/" + BRANCH);
+      })
+      .then(function () {
+        paso("rama ok", true);
+        paso("4. Prueba de escritura (crea y borra un archivo temporal)…");
+        var ruta = "documentos/_diagnostico.txt";
+        return getFile(ruta).then(function (actual) {
+          var body = { message: "Diagnóstico del formulario", content: b64("ok"), branch: BRANCH };
+          if (actual && actual.sha) body.sha = actual.sha;
+          return gh("/contents/" + ruta, {
+            method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
+          });
+        }).then(function (r) {
+          return gh("/contents/" + ruta, {
+            method: "DELETE", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ message: "Diagnóstico: borrar temporal", sha: r.content.sha, branch: BRANCH })
+          });
+        });
+      })
+      .then(function () {
+        paso("escritura ok", true);
+        paso("Todo en orden. Puedes publicar.", true);
+        $("estadoSesion").textContent = "✓ Token válido y con permiso de escritura.";
+        $("estadoSesion").className = "hint ok";
+      })
+      .catch(function (e) {
+        paso("fallo: " + e.message, false);
+        $("estadoSesion").textContent = "✗ " + e.message;
+        $("estadoSesion").className = "hint err";
+      });
+  }
+
   $("btnConectar").addEventListener("click", function () {
     var t = $("token").value.trim();
     if (!t) { $("estadoSesion").textContent = "Pega un token."; return; }
     guardarToken(t, $("recordar").checked);
     $("estadoSesion").textContent = "Comprobando…";
-    comprobar().then(function () {
-      $("estadoSesion").textContent = "✓ Token válido. Ya puedes publicar.";
-      $("estadoSesion").className = "hint ok";
-    }).catch(function (e) {
-      token = "";
-      $("estadoSesion").textContent = "✗ " + e.message;
-      $("estadoSesion").className = "hint err";
-    });
+    diagnostico();
   });
 
   var guardado = localStorage.getItem("wikiseek_token");
@@ -269,14 +339,16 @@ Texto del apartado."></textarea>
   }
 
   // ---------------------------------------------------------------- pestañas
-  $("tabArt").addEventListener("click", function () {
-    $("tabArt").classList.add("on"); $("tabDoc").classList.remove("on");
-    $("paneArt").classList.remove("hidden"); $("paneDoc").classList.add("hidden");
-  });
-  $("tabDoc").addEventListener("click", function () {
-    $("tabDoc").classList.add("on"); $("tabArt").classList.remove("on");
-    $("paneDoc").classList.remove("hidden"); $("paneArt").classList.add("hidden");
-  });
+  function tab(id) {
+    ["Art", "Doc", "Admin"].forEach(function (t) {
+      $("tab" + t).classList.toggle("on", t === id);
+      $("pane" + t).classList.toggle("hidden", t !== id);
+    });
+    if (id === "Admin") cargarListas();
+  }
+  $("tabArt").addEventListener("click", function () { tab("Art"); });
+  $("tabDoc").addEventListener("click", function () { tab("Doc"); });
+  $("tabAdmin").addEventListener("click", function () { tab("Admin"); });
 
   // ---------------------------------------------------------------- artículo
   $("aFecha").value = fechaISO();
@@ -400,6 +472,115 @@ Texto del apartado."></textarea>
     lector.onerror = function () { log("No se pudo leer el archivo.", "err"); btn.disabled = false; };
     lector.readAsArrayBuffer(archivoElegido);
   });
+
+  // ---------------------------------------------------------------- administrar
+  function delFile(path, mensaje) {
+    return getFile(path).then(function (f) {
+      if (!f) return null;
+      return gh("/contents/" + encodeURI(path), {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: mensaje, sha: f.sha, branch: BRANCH })
+      });
+    });
+  }
+
+  function quitarBloque(html, marca, agujas) {
+    var partes = html.split(marca), out = [partes[0]];
+    for (var i = 1; i < partes.length; i++) {
+      var trozo = partes[i], coincide = false;
+      for (var j = 0; j < agujas.length; j++) {
+        if (agujas[j] && trozo.indexOf(agujas[j]) !== -1) { coincide = true; break; }
+      }
+      if (!coincide) out.push(marca + trozo);
+    }
+    return out.join("");
+  }
+
+  function fila(nombre, meta, accion) {
+    var d = document.createElement("div"); d.className = "fila";
+    var n = document.createElement("span"); n.className = "n"; n.textContent = nombre;
+    var m = document.createElement("span"); m.className = "meta"; m.textContent = meta || "";
+    var b = document.createElement("button"); b.textContent = "Eliminar";
+    b.addEventListener("click", function () { accion(b); });
+    d.appendChild(n); d.appendChild(m); d.appendChild(b);
+    return d;
+  }
+
+  function cargarListas() {
+    if (!token) {
+      $("listaArt").innerHTML = '<div class="fila">Conecta el token primero.</div>';
+      $("listaDoc").innerHTML = "";
+      return;
+    }
+    $("listaArt").innerHTML = '<div class="fila">Cargando…</div>';
+    $("listaDoc").innerHTML = '<div class="fila">Cargando…</div>';
+
+    gh("/contents/fuentes").then(function (lista) {
+      var arts = lista.filter(function (f) { return /\.md$/.test(f.name) && f.name.charAt(0) !== "_"; });
+      $("listaArt").innerHTML = arts.length ? "" : '<div class="fila">No hay artículos.</div>';
+      arts.forEach(function (f) {
+        $("listaArt").appendChild(fila(f.name, Math.round(f.size / 1024) + " KB", function (btn) {
+          borrarArticulo(f.name.replace(/\.md$/, ""), btn);
+        }));
+      });
+    }).catch(function (e) { $("listaArt").innerHTML = '<div class="fila">Error: ' + e.message + "</div>"; });
+
+    gh("/contents/documentos").then(function (lista) {
+      var docs = lista.filter(function (f) {
+        return f.type === "file" && f.name !== "index.html" && !/\.(jpg|jpeg|png|gif|webp)$/i.test(f.name);
+      });
+      $("listaDoc").innerHTML = docs.length ? "" : '<div class="fila">No hay documentos.</div>';
+      docs.forEach(function (f) {
+        $("listaDoc").appendChild(fila(f.name, Math.round(f.size / 1024) + " KB", function (btn) {
+          borrarDocumento(f.name, btn);
+        }));
+      });
+    }).catch(function (e) { $("listaDoc").innerHTML = '<div class="fila">Error: ' + e.message + "</div>"; });
+  }
+
+  function borrarArticulo(slug, btn) {
+    if (!confirm("¿Eliminar el artículo «" + slug + "»?\n\nSe borran su fuente, su página y su tarjeta. No se puede deshacer.")) return;
+    btn.disabled = true; limpiarLog();
+    log("Eliminando artículo " + slug + "…");
+    delFile("fuentes/" + slug + ".md", "Eliminar artículo: " + slug)
+      .then(function () { paso("fuente eliminada", true); return delFile("articulos/" + slug + ".html", "Eliminar página: " + slug); })
+      .then(function (r) { paso(r ? "página eliminada" : "no había página generada", true); return getFile("metadata/articulos.json"); })
+      .then(function (m) {
+        if (!m) return null;
+        var arr = JSON.parse(m.text).filter(function (e) { return e.slug !== slug; });
+        return putFile("metadata/articulos.json", b64(JSON.stringify(arr, null, 2) + "\n"), "Quitar " + slug + " del índice");
+      })
+      .then(function () { paso("índice de artículos actualizado", true); return getFile("index.html"); })
+      .then(function (f) {
+        if (!f) return null;
+        var nuevo = quitarBloque(f.text, '<a class="card"', ["articulos/" + slug + ".html"]);
+        if (nuevo === f.text) return null;
+        return putFile("index.html", b64(nuevo), "Quitar tarjeta de " + slug);
+      })
+      .then(function () { paso("tarjeta de la portada eliminada", true); paso("Listo. El menú y el buscador se actualizan en 1–2 minutos.", true); cargarListas(); })
+      .catch(function (e) { paso("fallo: " + e.message, false); btn.disabled = false; });
+  }
+
+  function borrarDocumento(nombre, btn) {
+    if (!confirm("¿Eliminar el documento «" + nombre + "»?\n\nSe borra el archivo y su tarjeta.")) return;
+    btn.disabled = true; limpiarLog();
+    log("Eliminando documento " + nombre + "…");
+    delFile("documentos/" + nombre, "Eliminar documento: " + nombre)
+      .then(function () { paso("archivo eliminado", true); return getFile("documentos/index.html"); })
+      .then(function (f) {
+        if (!f) return null;
+        var nuevo = quitarBloque(f.text, '<article class="doc-card">',
+          [nombre, encodeURI(nombre), encodeURIComponent(nombre)]);
+        if (nuevo === f.text) return null;
+        return putFile("documentos/index.html", b64(nuevo), "Quitar tarjeta de " + nombre);
+      })
+      .then(function () { paso("tarjeta eliminada", true); paso("Listo. El buscador se actualiza en 1–2 minutos.", true); cargarListas(); })
+      .catch(function (e) { paso("fallo: " + e.message, false); btn.disabled = false; });
+  }
+
+  $("btnRecargar").addEventListener("click", cargarListas);
+
 })();
 </script>
 </body>
