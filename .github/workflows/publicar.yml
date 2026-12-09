@@ -7,6 +7,9 @@ on:
   push:
     paths:
       - "fuentes/**"
+      - "documentos/**"
+      - "libros/**"
+      - "investigacion/**"
       - "articulos/_plantilla.html"
       - "scripts/generar.py"
   workflow_dispatch:
