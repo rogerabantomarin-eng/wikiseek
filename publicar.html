@@ -485,16 +485,20 @@ Texto del apartado."></textarea>
     });
   }
 
-  function quitarBloque(html, marca, agujas) {
-    var partes = html.split(marca), out = [partes[0]];
-    for (var i = 1; i < partes.length; i++) {
-      var trozo = partes[i], coincide = false;
+  function quitarBloque(html, marca, cierre, agujas) {
+    var pos = 0, out = "", idx;
+    while ((idx = html.indexOf(marca, pos)) !== -1) {
+      var fin = html.indexOf(cierre, idx);
+      if (fin === -1) { out += html.slice(pos); return out; }
+      var bloque = html.slice(idx, fin + cierre.length);
+      var quitar = false;
       for (var j = 0; j < agujas.length; j++) {
-        if (agujas[j] && trozo.indexOf(agujas[j]) !== -1) { coincide = true; break; }
+        if (agujas[j] && bloque.indexOf(agujas[j]) !== -1) { quitar = true; break; }
       }
-      if (!coincide) out.push(marca + trozo);
+      out += html.slice(pos, idx) + (quitar ? "" : bloque);
+      pos = fin + cierre.length;
     }
-    return out.join("");
+    return out + html.slice(pos);
   }
 
   function fila(nombre, meta, accion) {
@@ -554,7 +558,7 @@ Texto del apartado."></textarea>
       .then(function () { paso("índice de artículos actualizado", true); return getFile("index.html"); })
       .then(function (f) {
         if (!f) return null;
-        var nuevo = quitarBloque(f.text, '<a class="card"', ["articulos/" + slug + ".html"]);
+        var nuevo = quitarBloque(f.text, '<a class="card"', '</a>', ["articulos/" + slug + ".html"]);
         if (nuevo === f.text) return null;
         return putFile("index.html", b64(nuevo), "Quitar tarjeta de " + slug);
       })
@@ -570,7 +574,7 @@ Texto del apartado."></textarea>
       .then(function () { paso("archivo eliminado", true); return getFile("documentos/index.html"); })
       .then(function (f) {
         if (!f) return null;
-        var nuevo = quitarBloque(f.text, '<article class="doc-card">',
+        var nuevo = quitarBloque(f.text, '<article class="doc-card">', '</article>',
           [nombre, encodeURI(nombre), encodeURIComponent(nombre)]);
         if (nuevo === f.text) return null;
         return putFile("documentos/index.html", b64(nuevo), "Quitar tarjeta de " + nombre);
