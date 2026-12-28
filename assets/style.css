@@ -549,6 +549,8 @@ ol.refs li { margin: 9px 0; font-size: 13.5px; line-height: 1.55; }
   color: var(--muted);
 }
 .foot p { margin: 3px 0; }
+.foot-links a { color: var(--accent, #0f3d3e); text-decoration: none; }
+.foot-links a:hover { text-decoration: underline; }
 
 /* ------------------------------------------------------------ progreso */
 .progress {
